@@ -1,0 +1,1158 @@
+---
+import NotebookLayout from './NotebookLayout.astro';
+import DoodleIcon from './DoodleIcon.astro';
+import { getCollection } from 'astro:content';
+import { site, typingRoles, birkanProfile, birkanVideos, getPlacementForPost } from '../data/site';
+
+interface Props {
+  initialOpen?: 'none' | 'irfan' | 'birkan';
+}
+
+const { initialOpen = 'none' } = Astro.props;
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const dateFmt = new Intl.DateTimeFormat('tr-TR', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+
+const positionedPosts = posts.map((post, idx) => ({
+  post,
+  placement: getPlacementForPost(post.id, idx),
+}));
+
+const pageTitle =
+  initialOpen === 'irfan'
+    ? 'İrfan İzbırakan · Atölye Defteri'
+    : initialOpen === 'birkan'
+      ? 'Birkan İzbırakan · Kişisel Arşiv Defteri'
+      : 'İzbırakan · Atölye Tezgahı';
+---
+
+<NotebookLayout title={pageTitle} bodyClass="world-body" enableLamp={true}>
+  <!-- Minimalist Üst Sol Menü (Yalnızca bir defter açıkken görünür) -->
+  <nav class={`minimal-hud ${initialOpen === 'none' ? 'hidden' : ''}`} id="minimal-hud" aria-label="Defter kontrolleri">
+    <button type="button" class="hud-btn" id="btn-back-bench">← Tezgah</button>
+    <button type="button" class="hud-btn active" id="btn-all-projects">Tüm Projeler</button>
+  </nav>
+
+  <!-- Mobilde lamba kadraj dışındayken ışığa kolay erişim sağlayan mini düğme -->
+  <button type="button" class="mobile-lamp-fab" id="mobile-lamp-fab" aria-label="Masa lambası ışığını ayarla" title="Masa lambası ışığı">
+    🪔
+  </button>
+
+  <!-- Ekran Ölçeğinde Net, Şık Masa Lambası Dimmer Kartı -->
+  <div class="lamp-popover" id="lamp-popover" role="dialog" aria-label="Masa lambası dimmer kontrolü">
+    <div class="lamp-popover-head">
+      <span class="lamp-popover-title">🪔 MASA LAMBASI</span>
+      <span class="lamp-popover-val" id="lamp-val-badge">86%</span>
+    </div>
+    <p class="lamp-popover-desc">Sürgüyü kaydırarak tezgahın ışığını kısabilir veya açabilirsin.</p>
+    <input
+      type="range"
+      class="brass-slider"
+      id="lamp-range"
+      min="34"
+      max="100"
+      value="86"
+      aria-label="Tezgah ışık parlaklığı"
+    />
+    <div class="lamp-presets-row">
+      <button type="button" class="lamp-preset-btn" data-lamp-preset="42">Gece</button>
+      <button type="button" class="lamp-preset-btn" data-lamp-preset="70">Loş</button>
+      <button type="button" class="lamp-preset-btn" data-lamp-preset="100">Parlak</button>
+    </div>
+  </div>
+
+  <!-- İlk ziyarette fısıldayan, kullanıcı hareket edince kaybolan ince ipucu -->
+  <div class="whisper-hint" id="whisper-hint">
+    {initialOpen === 'none'
+      ? 'Defterlerden birine tıkla · Sağ üstteki lamba düğmesinden ışığı ayarlayabilirsin'
+      : '✋ Sürükle · Tekerlek: Yakınlaş / Tezgaha uzaklaş · Boşluğa çift tık: Ortala'}
+  </div>
+
+  <!-- BÜTÜNLEŞİK TEZGAH VE İKİ DEFTER DÜNYASI (3200 × 1800 — <4096px, 1:1 KESKİN!) -->
+  <main class="world-viewport" id="world-viewport" data-initial-open={initialOpen}>
+    <div class="world-stage" id="world-stage">
+      <!-- FİZİKSEL TEZGAH LAMBASI PİRİNÇ DİMMER NOKTASI -->
+      <div class="lamp-hotspot" id="lamp-hotspot">
+        <button
+          type="button"
+          class="lamp-trigger"
+          id="lamp-trigger"
+          aria-label="Masa lambası dimmeri — ışığı ayarla"
+          title="Masa lambası ışığını ayarla"
+        >
+          <span class="lamp-indicator-dot"></span>
+        </button>
+      </div>
+
+      <!-- ================================================================
+           1. DEFTER: İRFAN İZBIRAKAN
+           ================================================================ -->
+      <div class="desk-book" id="book-irfan" data-book="irfan">
+        <button type="button" class="closed-book-btn" data-open-book="irfan" aria-label="İrfan İzbırakan defterini aç">
+          <div class="closed-book-shadow"></div>
+          <div class="closed-book-pages-edge"></div>
+          <div class="closed-book-first-page"></div>
+          <div class="closed-book-cover cover-irfan-tex">
+            <div class="worn-cover-photo">
+              <div class="worn-cover-tape"></div>
+              <img src="/img/avatar.png" alt="İrfan İzbırakan" width="245" height="245" draggable="false" />
+            </div>
+            <div class="worn-cover-label">
+              <p class="worn-cover-name">irfanizbirakan</p>
+            </div>
+          </div>
+        </button>
+
+        <!-- Açılmış Çift Sayfa Eskitilmiş Kareli Defter (2100 × 1380) -->
+        <section class="open-spread" aria-label="İrfan İzbırakan kareli defter sayfaları">
+          <div class="spread-margin-line" aria-hidden="true"></div>
+
+          <svg
+            width="2100"
+            height="1380"
+            viewBox="0 0 2100 1380"
+            fill="none"
+            style="position: absolute; inset: 0; pointer-events: none; z-index: 1;"
+            aria-hidden="true"
+          >
+            <path d="M1010 515 C990 420, 985 355, 982 310" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" />
+            <path d="M974 322 L982 308 L991 322" stroke="currentColor" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <path d="M1325 545 C1395 470, 1435 425, 1468 380" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" />
+            <path d="M1456 385 L1470 376 L1472 393" stroke="currentColor" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <path d="M770 555 C685 470, 620 410, 565 375" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" />
+            <path d="M568 389 L562 373 L578 377" stroke="currentColor" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <path d="M1340 830 C1450 910, 1525 960, 1595 1005" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" />
+            <path d="M1582 1007 L1598 1007 L1591 992" stroke="currentColor" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Sol üst teknik devre karalaması -->
+            <g transform="translate(160, 78)" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="20" cy="34" r="12" />
+              <path d="M16 34h8M20 30v8" />
+              <path d="M32 34h22l5-8 8 16 8-16 8 16 5-8h20" />
+              <path d="M108 24l18 10-18 10V24zM126 24v20" />
+              <path d="M126 34h20v36H20V46" stroke-dasharray="4 4" />
+            </g>
+
+            <!-- Kahve fincanı halkası -->
+            <g transform="translate(165, 1175)" stroke="#7c4e28" stroke-opacity="0.16" fill="none">
+              <circle cx="56" cy="56" r="46" stroke-width="4" />
+              <circle cx="58" cy="54" r="43" stroke-width="1.5" stroke-dasharray="28 10 60 14" />
+            </g>
+          </svg>
+
+          <div class="doodle-note" style="left: 162px; top: 158px; font-size: 1.15rem; transform: rotate(-4deg);">
+            12V LED denemesi<br />(220V vermeyin!!)
+          </div>
+          <div class="doodle-note" style="left: 680px; top: 430px; font-size: 1.25rem; transform: rotate(-5deg);">
+            ↖ videolar &amp; STL / DXF dosyaları etrafta!
+          </div>
+          <div class="doodle-note" style="left: 295px; top: 1295px; font-size: 1.12rem;">
+            © Tüm Sakları Haklıdır · {new Date().getFullYear()} · {site.author.name} · {site.author.location}
+          </div>
+
+          <!-- İRFAN MERKEZ HERO -->
+          <div class="hero-note sketch-box">
+            <div class="tape tape-tl"></div>
+            <div class="tape tape-tr"></div>
+            <div>
+              <p class="hero-kicker">Selam, ben</p>
+              <h1 class="hero-title">
+                İrfan <span class="surname"><span class="highlight-mark">İZBIRAKAN</span></span>
+              </h1>
+              <div class="hero-role-row">
+                <span class="hero-role-label">Kimim:</span>
+                <span class="hero-typed" data-typed-roles={JSON.stringify(typingRoles)}></span><span class="typed-caret">|</span>
+              </div>
+              <p class="hero-bio">
+                Aslına bakarsanız kim olduğumu ben de tam bilmiyorum.<br />
+                Her şeyden biraz, hiçbirinden tam değil.
+              </p>
+            </div>
+            <figure class="polaroid" style="margin: 0;">
+              <div class="tape tape-top"></div>
+              <img src="/img/avatar.png" alt="İrfan İzbırakan portresi" width="162" height="162" draggable="false" />
+              <figcaption class="polaroid-caption">Amasya · Atölye</figcaption>
+            </figure>
+          </div>
+
+          <!-- 8 GERÇEK PROJE KARTI -->
+          {positionedPosts.map(({ post, placement }) => (
+            <a
+              href={`/blog/${post.id}/`}
+              class={`project-pin ${placement.variant}`}
+              style={`left: ${placement.x}px; top: ${placement.y}px; --rot: ${placement.rotate}deg;`}
+              draggable="false"
+            >
+              <div class="tape tape-top"></div>
+              {placement.badge && <span class="project-stamp">{placement.badge}</span>}
+              <div class="project-pin-top">
+                <span class="project-doodle">
+                  <DoodleIcon name={placement.doodle} size={27} />
+                </span>
+                <time class="project-date" datetime={post.data.date.toISOString()}>
+                  {dateFmt.format(post.data.date)}
+                </time>
+              </div>
+              <h2>{post.data.title}</h2>
+              <p>{post.data.subtitle ?? post.data.description ?? ''}</p>
+              {post.data.tags.length > 0 && (
+                <div class="project-tags">
+                  {post.data.tags.slice(0, 4).map((t) => (
+                    <span class="tag-chip">#{t}</span>
+                  ))}
+                </div>
+              )}
+              <span class="project-cta">Dosyalar &amp; rehber →</span>
+            </a>
+          ))}
+
+          <!-- SOSYAL MEDYA ÇIKARTMALARI -->
+          <aside class="social-cluster sketch-box" style="left: 1865px; top: 305px;">
+            <div class="tape tape-top"></div>
+            <h3>Buralardayım 🎬</h3>
+            <div class="social-sticker-list">
+              {site.socials.map((s) => (
+                <a class="social-sticker" href={s.url} target="_blank" rel="noopener noreferrer" draggable="false">
+                  <strong>{s.label}</strong>
+                  <span>{s.handle}</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+
+          <!-- İLETİŞİM SARI POST-IT -->
+          <aside class="contact-sticky" style="left: 1735px; top: 1080px;">
+            <div class="tape tape-top"></div>
+            <h3>İletişim ✉️</h3>
+            <p>İş birliği, soru veya proje önerisi için doğrudan e-posta bırakabilirsin:</p>
+            <div class="contact-email-box">{site.author.email}</div>
+            <div class="contact-btns">
+              <a class="hand-btn" href={`mailto:${site.author.email}`}>Gönder</a>
+              <button type="button" class="hand-btn primary" id="copy-email-btn" data-email={site.author.email}>
+                Adresi Kopyala
+              </button>
+            </div>
+          </aside>
+
+          <!-- SAĞ ALT MATBAA BASKISI İZBIRAKAN LOGOSU -->
+          <div class="matbaa-imprint" aria-hidden="true">
+            <img src="/img/logo.png" alt="" />
+            <span>5 mm Kareli · İzbırakan Matbaası · No. 01</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================================================================
+           2. DEFTER: BİRKAN İZBIRAKAN (SÜRPRİZ TASLAK)
+           ================================================================ -->
+      <div class="desk-book" id="book-birkan" data-book="birkan">
+        <button type="button" class="closed-book-btn" data-open-book="birkan" aria-label="Birkan İzbırakan defterini aç">
+          <div class="closed-book-shadow"></div>
+          <div class="closed-book-pages-edge"></div>
+          <div class="closed-book-first-page"></div>
+          <div class="closed-book-cover cover-birkan-tex">
+            <div class="worn-cover-photo tilt-r">
+              <div class="worn-cover-tape"></div>
+              <img src={birkanProfile.avatar} alt={birkanProfile.name} width="245" height="245" draggable="false" />
+            </div>
+            <div class="worn-cover-label" style="transform: rotate(-0.8deg);">
+              <p class="worn-cover-name">birkanizbirakan</p>
+            </div>
+          </div>
+        </button>
+
+        <!-- Açılmış Çift Sayfa Eskitilmiş Kareli Defter (2100 × 1380) -->
+        <section class="open-spread birkan-cover-rim" aria-label="Birkan İzbırakan kareli defter sayfaları">
+          <div class="spread-margin-line" aria-hidden="true"></div>
+
+          <svg
+            width="2100"
+            height="1380"
+            viewBox="0 0 2100 1380"
+            fill="none"
+            style="position: absolute; inset: 0; pointer-events: none; z-index: 1;"
+            aria-hidden="true"
+          >
+            <path d="M775 555 C690 465, 625 405, 570 368" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" />
+            <path d="M572 382 L567 366 L583 371" stroke="currentColor" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <path d="M1330 550 C1395 470, 1440 420, 1475 375" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" />
+            <path d="M1462 380 L1477 372 L1478 389" stroke="currentColor" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Eski Tüplü Televizyon + Balık Karalaması -->
+            <g transform="translate(160, 74)" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="20" width="96" height="68" rx="11" />
+              <rect x="16" y="30" width="60" height="48" rx="8" />
+              <circle cx="88" cy="40" r="4.5" />
+              <circle cx="88" cy="56" r="4.5" />
+              <path d="M36 20 L24 4 M60 20 L74 4" />
+              <path d="M22 44 Q34 39 46 44 T72 44" stroke-dasharray="3 3" />
+              <path d="M37 59 C43 52, 53 52, 58 59 C53 66, 43 66, 37 59 Z M37 59 L30 54 L30 64 Z" />
+            </g>
+
+            <!-- Kahve fincanı halkası -->
+            <g transform="translate(165, 1180)" stroke="#7c4e28" stroke-opacity="0.16" fill="none">
+              <circle cx="56" cy="56" r="46" stroke-width="4" />
+              <circle cx="58" cy="54" r="43" stroke-width="1.5" stroke-dasharray="28 10 60 14" />
+            </g>
+          </svg>
+
+          <div class="doodle-note" style="left: 162px; top: 170px; font-size: 1.15rem; transform: rotate(-3deg);">
+            CRT TV → Akvaryum!<br />(bombeli camı kırmadan...)
+          </div>
+          <div class="doodle-note" style="left: 830px; top: 385px; font-size: 1.2rem; transform: rotate(1.5deg);">
+            ↘ Videolara tıklayıp direkt defterde izleyebilirsin!
+          </div>
+          <div class="doodle-note" style="left: 295px; top: 1295px; font-size: 1.12rem;">
+            Birkan İzbırakan · Kişisel Arşiv · {new Date().getFullYear()}
+          </div>
+
+          <!-- BİRKAN MERKEZ HERO -->
+          <div class="hero-note sketch-box">
+            <div class="tape tape-tl"></div>
+            <div class="tape tape-tr"></div>
+            <div>
+              <p class="hero-kicker">Selam, ben</p>
+              <h1 class="hero-title">
+                Birkan <span class="surname olive"><span class="highlight-mark olive">İZBIRAKAN</span></span>
+              </h1>
+              <div class="hero-role-row">
+                <span class="hero-role-label">Kimim:</span>
+                <span class="hero-typed" data-typed-roles={JSON.stringify(birkanProfile.roles)}></span><span class="typed-caret">|</span>
+              </div>
+              <p class="hero-bio">{birkanProfile.bio}</p>
+            </div>
+            <figure class="polaroid" style="margin: 0; transform: rotate(-2.4deg);">
+              <div class="tape tape-top"></div>
+              <img src={birkanProfile.avatar} alt="Birkan İzbırakan portresi" width="162" height="162" draggable="false" />
+              <figcaption class="polaroid-caption">Kişisel Arşiv</figcaption>
+            </figure>
+          </div>
+
+          <!-- 6 GERÇEK BİRKAN YOUTUBE VİDEOSU -->
+          {birkanVideos.map((video) => (
+            <button
+              type="button"
+              class={`project-pin ${video.variant}`}
+              style={`left: ${video.x}px; top: ${video.y}px; --rot: ${video.rotate}deg;`}
+              data-video-id={video.id}
+              data-video-title={video.title}
+              data-video-short={video.isShort ? '1' : '0'}
+            >
+              <div class="tape tape-top"></div>
+              {video.badge && <span class="project-stamp">{video.badge}</span>}
+              <div class="video-thumb-wrap">
+                <img
+                  src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                  alt={video.title}
+                  loading="lazy"
+                  draggable="false"
+                />
+                <span class="video-play-pill">▶ İzle</span>
+              </div>
+              <h2>{video.title}</h2>
+              <p>{video.subtitle}</p>
+              <div class="project-tags">
+                <span class="tag-chip">#{video.tag}</span>
+                <span class="tag-chip">{video.isShort ? '#shorts' : '#video'}</span>
+              </div>
+              <span class="project-cta">Defterde oynat →</span>
+            </button>
+          ))}
+
+          <!-- DİPLOMASIZ KİMYAGER SARI POST-IT -->
+          <aside class="contact-sticky" style="left: 1380px; top: 1125px; transform: translate(-50%, -50%) rotate(-1.8deg); width: 315px;">
+            <div class="tape tape-top"></div>
+            <h3>Diplomasız Kimyager 🧪</h3>
+            <p>Yapışkan ve kimyasal dertlere pratik çözümler:</p>
+            <ul style="font-family: var(--font-note); font-size: 0.96rem; margin: 0 0 0.7rem; padding-left: 1.15rem; color: var(--ink);">
+              <li>Japon yapıştırıcısı lekesi nasıl çıkar?</li>
+              <li>Çift taraflı bant kalıntısı temizleme</li>
+              <li>Poliüretan mastik kurumadan nasıl saklanır?</li>
+            </ul>
+            <a class="hand-btn" href="https://www.youtube.com/@Birkanizbirakan" target="_blank" rel="noopener noreferrer">
+              Seriyi YouTube'da Gör ↗
+            </a>
+          </aside>
+
+          <!-- ALTERNATİF ÇÖZÜMLER YEŞİL NOT -->
+          <aside class="project-pin sticky-mint" style="left: 990px; top: 190px; --rot: -1.4deg; width: 300px; cursor: default;">
+            <div class="tape tape-top"></div>
+            <h2>Alternatif Çözümler 🔧</h2>
+            <p style="margin-bottom: 0.35rem;">Standart çözüm yetmediğinde masaya yatırılan fikirler:</p>
+            <ul style="font-family: var(--font-note); font-size: 0.94rem; margin: 0; padding-left: 1.15rem; color: var(--ink-soft);">
+              <li>Modeme uydu anteni takma denemesi</li>
+              <li>Dolap arkası erişilemeyen priz çözümleri</li>
+              <li>Sürekli patlayan avize ampulleri</li>
+            </ul>
+          </aside>
+
+          <!-- BİRKAN SOSYAL MEDYA KÖŞESİ -->
+          <aside class="social-cluster sketch-box" style="left: 1875px; top: 315px;">
+            <div class="tape tape-top"></div>
+            <h3>Buralardayım 🎬</h3>
+            <div class="social-sticker-list" style="grid-template-columns: 1fr;">
+              {birkanProfile.socials.map((s) => (
+                <a class="social-sticker" href={s.url} target="_blank" rel="noopener noreferrer" draggable="false">
+                  <strong>{s.label}</strong>
+                  <span>{s.handle}</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+
+          <!-- SAĞ ALT MATBAA BASKISI İZBIRAKAN LOGOSU -->
+          <div class="matbaa-imprint" aria-hidden="true">
+            <img src="/img/logo.png" alt="" />
+            <span>5 mm Kareli · İzbırakan Matbaası · No. 02</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- TÜM PROJELER KAYAR FİHRİST ÇEKMECESİ -->
+  <div class="projects-drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="projects-drawer" id="projects-drawer" aria-label="Tüm projeler listesi">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Tüm Projeler</h2>
+      <button type="button" class="hud-btn" id="btn-close-drawer">Kapat ✕</button>
+    </div>
+
+    <div class="drawer-list" id="drawer-irfan">
+      {posts.map((post) => (
+        <a class="drawer-item" href={`/blog/${post.id}/`}>
+          <strong>{post.data.title}</strong>
+          <span>{post.data.subtitle ?? dateFmt.format(post.data.date)}</span>
+        </a>
+      ))}
+      <a class="hand-btn primary" href="/blog/" style="margin-top: 0.75rem; justify-content: center;">
+        Tam Sayfa Proje Arşivi →
+      </a>
+    </div>
+
+    <div class="drawer-list" id="drawer-birkan" style="display: none;">
+      {birkanVideos.map((v) => (
+        <button
+          type="button"
+          class="drawer-item"
+          data-video-id={v.id}
+          data-video-title={v.title}
+          data-video-short={v.isShort ? '1' : '0'}
+        >
+          <strong>{v.title}</strong>
+          <span>{v.subtitle}</span>
+        </button>
+      ))}
+      <a
+        class="hand-btn mint"
+        href="https://www.youtube.com/@Birkanizbirakan"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="margin-top: 0.75rem; justify-content: center;"
+      >
+        YouTube Kanalına Git ↗
+      </a>
+    </div>
+  </aside>
+
+  <!-- Inline Video Oynatıcı Modal (Birkan) -->
+  <div class="video-modal-backdrop" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+    <div class="video-modal-card">
+      <div class="tape tape-tl"></div>
+      <div class="tape tape-tr"></div>
+      <div class="video-modal-head">
+        <h3 id="video-modal-title">Video</h3>
+        <div style="display: flex; gap: 0.45rem;">
+          <a class="hand-btn" id="video-modal-yt" href="#" target="_blank" rel="noopener noreferrer">YouTube'da Aç ↗</a>
+          <button type="button" class="hand-btn primary" id="video-modal-close">Kapat ✕</button>
+        </div>
+      </div>
+      <div id="video-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. El Yazısı Meslek Animasyonları
+    // =========================================================================
+    document.querySelectorAll<HTMLElement>('[data-typed-roles]').forEach((el) => {
+      const roles: string[] = JSON.parse(el.dataset.typedRoles ?? '[]');
+      let rIdx = 0;
+      let cIdx = 0;
+      let del = false;
+      const tick = () => {
+        const word = roles[rIdx] ?? '';
+        if (!del) {
+          cIdx++;
+          el.textContent = word.slice(0, cIdx);
+          if (cIdx === word.length) {
+            del = true;
+            setTimeout(tick, 1700);
+            return;
+          }
+          setTimeout(tick, 68);
+        } else {
+          cIdx--;
+          el.textContent = word.slice(0, cIdx);
+          if (cIdx === 0) {
+            del = false;
+            rIdx = (rIdx + 1) % roles.length;
+            setTimeout(tick, 320);
+            return;
+          }
+          setTimeout(tick, 34);
+        }
+      };
+      tick();
+    });
+
+    // =========================================================================
+    // 2. E-posta Kopyalama
+    // =========================================================================
+    const copyBtn = document.getElementById('copy-email-btn') as HTMLButtonElement | null;
+    copyBtn?.addEventListener('click', () => {
+      const email = copyBtn.dataset.email;
+      if (!email) return;
+      navigator.clipboard.writeText(email).then(() => {
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = 'Kopyalandı! ✓';
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 2000);
+      });
+    });
+
+    // =========================================================================
+    // 3. Şık, Net Masa Lambası Dimmer Popover (Hem Tezgahtan Hem Mobilden!)
+    // =========================================================================
+    const lampHotspot = document.getElementById('lamp-hotspot') as HTMLElement;
+    const lampTrigger = document.getElementById('lamp-trigger') as HTMLButtonElement;
+    const mobileLampFab = document.getElementById('mobile-lamp-fab') as HTMLButtonElement;
+    const lampPopover = document.getElementById('lamp-popover') as HTMLElement;
+    const lampRange = document.getElementById('lamp-range') as HTMLInputElement;
+    const lampValBadge = document.getElementById('lamp-val-badge') as HTMLElement;
+
+    let lampLevel = 86;
+    try {
+      const saved = Number(localStorage.getItem('defter-lamp'));
+      if (!Number.isNaN(saved) && saved >= 34 && saved <= 100) lampLevel = saved;
+    } catch {}
+
+    const applyLamp = (val: number) => {
+      lampLevel = Math.min(100, Math.max(34, Math.round(val)));
+      const dim = (100 - lampLevel) / 100;
+      document.documentElement.style.setProperty('--lamp-dim', dim.toFixed(3));
+      document.documentElement.dataset.lamp = String(lampLevel);
+      lampRange.value = String(lampLevel);
+      lampValBadge.textContent = `${lampLevel}%`;
+
+      document.querySelectorAll<HTMLButtonElement>('[data-lamp-preset]').forEach((b) => {
+        const target = Number(b.dataset.lampPreset);
+        b.classList.toggle('active', Math.abs(lampLevel - target) <= 8);
+      });
+
+      try {
+        localStorage.setItem('defter-lamp', String(lampLevel));
+      } catch {}
+    };
+    applyLamp(lampLevel);
+
+    let popoverHoverTimer = 0;
+    let openedByHoverAt = 0;
+
+    const positionPopoverNear = (anchor: HTMLElement) => {
+      const rect = anchor.getBoundingClientRect();
+      const pw = lampPopover.offsetWidth || 256;
+      const ph = lampPopover.offsetHeight || 155;
+      const pad = 14;
+      let left = rect.left + rect.width / 2 - pw / 2;
+      let top = rect.bottom + 12;
+      if (left + pw > window.innerWidth - pad) left = window.innerWidth - pw - pad;
+      if (left < pad) left = pad;
+      if (top + ph > window.innerHeight - pad) top = Math.max(pad, rect.top - ph - 12);
+      lampPopover.style.left = `${Math.round(left)}px`;
+      lampPopover.style.top = `${Math.round(top)}px`;
+    };
+
+    const openLampPopover = (anchor: HTMLElement, fromHover = false) => {
+      window.clearTimeout(popoverHoverTimer);
+      if (fromHover && !lampPopover.classList.contains('open')) {
+        openedByHoverAt = Date.now();
+      }
+      positionPopoverNear(anchor);
+      lampPopover.classList.add('open');
+      lampHotspot.classList.add('panel-open');
+    };
+
+    const scheduleCloseLampPopover = () => {
+      window.clearTimeout(popoverHoverTimer);
+      popoverHoverTimer = window.setTimeout(() => {
+        lampPopover.classList.remove('open');
+        lampHotspot.classList.remove('panel-open');
+      }, 260);
+    };
+
+    lampTrigger.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') openLampPopover(lampTrigger, true);
+    });
+    lampTrigger.addEventListener('pointerleave', scheduleCloseLampPopover);
+    lampTrigger.addEventListener('pointerdown', (e) => e.stopPropagation());
+    lampTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const justOpenedByHover = Date.now() - openedByHoverAt < 500;
+      if (lampPopover.classList.contains('open') && !justOpenedByHover) {
+        lampPopover.classList.remove('open');
+        lampHotspot.classList.remove('panel-open');
+      } else {
+        openLampPopover(lampTrigger, false);
+      }
+    });
+
+    mobileLampFab.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (lampPopover.classList.contains('open')) {
+        lampPopover.classList.remove('open');
+      } else {
+        openLampPopover(mobileLampFab);
+      }
+    });
+
+    lampPopover.addEventListener('pointerenter', () => window.clearTimeout(popoverHoverTimer));
+    lampPopover.addEventListener('pointerleave', scheduleCloseLampPopover);
+    lampPopover.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+    lampRange.addEventListener('input', () => applyLamp(Number(lampRange.value)));
+    document.querySelectorAll<HTMLButtonElement>('[data-lamp-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyLamp(Number(btn.dataset.lampPreset || '86')));
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest('#lamp-popover, #lamp-trigger, #mobile-lamp-fab')) {
+        lampPopover.classList.remove('open');
+        lampHotspot.classList.remove('panel-open');
+      }
+    });
+
+    // =========================================================================
+    // 4. Bütünleşik Tezgah + Çift Defter Kamera Motoru (3200 × 1800, 1:1 KESKİN!)
+    // =========================================================================
+    const WORLD_W = 3200;
+    const WORLD_H = 1800;
+
+    const viewport = document.getElementById('world-viewport') as HTMLElement;
+    const stage = document.getElementById('world-stage') as HTMLElement;
+    const bookIrfan = document.getElementById('book-irfan') as HTMLElement;
+    const bookBirkan = document.getElementById('book-birkan') as HTMLElement;
+    const minimalHud = document.getElementById('minimal-hud') as HTMLElement;
+    const whisperHint = document.getElementById('whisper-hint') as HTMLElement;
+    const btnBackBench = document.getElementById('btn-back-bench') as HTMLButtonElement;
+    const btnAllProjects = document.getElementById('btn-all-projects') as HTMLButtonElement;
+    const drawer = document.getElementById('projects-drawer') as HTMLElement;
+    const drawerBackdrop = document.getElementById('drawer-backdrop') as HTMLElement;
+    const drawerTitle = document.getElementById('drawer-title') as HTMLElement;
+    const drawerIrfan = document.getElementById('drawer-irfan') as HTMLElement;
+    const drawerBirkan = document.getElementById('drawer-birkan') as HTMLElement;
+
+    type BookState = 'none' | 'irfan' | 'birkan';
+    let activeBook: BookState = (viewport.dataset.initialOpen as BookState) || 'none';
+
+    const getBenchFitScale = () => {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      // Dikey telefonda iki defter (1330px toplam genişlik) kenarlardan kırpılmadan tam sığsın
+      if (vw < vh) {
+        return Math.min(vw / 1460, vh / 1020);
+      }
+      return Math.max(vw / WORLD_W, vh / WORLD_H);
+    };
+
+    const getReadingScale = () => {
+      const vw = viewport.clientWidth;
+      if (vw < 540) return 0.58;
+      if (vw < 860) return 0.78;
+      // Masaüstünde tam 1.0 = sıfır bulanıklık, 1:1 piksel keskinliği!
+      return 1;
+    };
+
+    const getBookCoords = (state: BookState) => {
+      if (state === 'irfan') {
+        return {
+          irfan: { x: 1350, y: 900, rot: 0 },
+          birkan: { x: 2740, y: 960, rot: 3.4 },
+          focusX: 1350,
+          focusY: 900,
+        };
+      }
+      if (state === 'birkan') {
+        return {
+          irfan: { x: 460, y: 960, rot: -3.2 },
+          birkan: { x: 1850, y: 900, rot: 0 },
+          focusX: 1850,
+          focusY: 900,
+        };
+      }
+      return {
+        irfan: { x: 1215, y: 905, rot: -2.4 },
+        birkan: { x: 1965, y: 905, rot: 2.2 },
+        focusX: WORLD_W / 2,
+        focusY: WORLD_H / 2,
+      };
+    };
+
+    let scale = 0.5;
+    let tx = 0;
+    let ty = 0;
+    let vx = 0;
+    let vy = 0;
+    let movedDistance = 0;
+    let rafId = 0;
+
+    // Zaman bazlı pürüzsüz kamera geçişi (daha yavaş, ağırlıklı ve sinematik!)
+    let camTween: {
+      startTime: number;
+      duration: number;
+      fromTx: number;
+      fromTy: number;
+      fromScale: number;
+      toTx: number;
+      toTy: number;
+      toScale: number;
+    } | null = null;
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const getMinScale = () => {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      return Math.min(vw / WORLD_W, vh / WORLD_H) * 0.96;
+    };
+
+    const clampCamera = () => {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const scaledW = WORLD_W * scale;
+      const scaledH = WORLD_H * scale;
+
+      if (scaledW <= vw) {
+        tx = (vw - scaledW) / 2;
+      } else {
+        tx = Math.min(0, Math.max(vw - scaledW, tx));
+      }
+
+      if (scaledH <= vh) {
+        ty = (vh - scaledH) / 2;
+      } else {
+        ty = Math.min(0, Math.max(vh - scaledH, ty));
+      }
+    };
+
+    const render = (snap = false) => {
+      clampCamera();
+      const s = snap && Math.abs(scale - 1) < 0.015 ? 1 : scale;
+      const rx = snap ? Math.round(tx) : tx;
+      const ry = snap ? Math.round(ty) : ty;
+      stage.style.transform = s === 1 ? `translate(${rx}px, ${ry}px)` : `translate(${rx}px, ${ry}px) scale(${s})`;
+    };
+
+    const startLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    };
+
+    const loop = (now: number) => {
+      let keep = false;
+      if (camTween) {
+        const elapsed = now - camTween.startTime;
+        const p = Math.min(1, elapsed / camTween.duration);
+        const e = easeInOutCubic(p);
+        tx = camTween.fromTx + (camTween.toTx - camTween.fromTx) * e;
+        ty = camTween.fromTy + (camTween.toTy - camTween.fromTy) * e;
+        scale = camTween.fromScale + (camTween.toScale - camTween.fromScale) * e;
+        if (p >= 1) {
+          camTween = null;
+          render(true);
+        } else {
+          render(false);
+          keep = true;
+        }
+      } else if (activePointers.size === 0 && (Math.abs(vx) > 0.25 || Math.abs(vy) > 0.25)) {
+        tx += vx;
+        ty += vy;
+        vx *= 0.91;
+        vy *= 0.91;
+        render(false);
+        keep = true;
+      } else {
+        render(true);
+      }
+
+      if (keep) rafId = requestAnimationFrame(loop);
+      else rafId = 0;
+    };
+
+    const focusPoint = (wx: number, wy: number, nextScale: number, duration = 1100) => {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const toTx = vw / 2 - wx * nextScale;
+      const toTy = vh / 2 - wy * nextScale;
+      if (duration <= 0) {
+        scale = nextScale;
+        tx = toTx;
+        ty = toTy;
+        camTween = null;
+        render(true);
+      } else {
+        vx = 0;
+        vy = 0;
+        camTween = {
+          startTime: performance.now(),
+          duration,
+          fromTx: tx,
+          fromTy: ty,
+          fromScale: scale,
+          toTx,
+          toTy,
+          toScale: nextScale,
+        };
+        startLoop();
+      }
+    };
+
+    const applyBookLayout = (state: BookState) => {
+      const coords = getBookCoords(state);
+      bookIrfan.style.left = `${coords.irfan.x}px`;
+      bookIrfan.style.top = `${coords.irfan.y}px`;
+      bookIrfan.style.setProperty('--book-rot', `${coords.irfan.rot}deg`);
+      bookIrfan.classList.toggle('is-open', state === 'irfan');
+
+      bookBirkan.style.left = `${coords.birkan.x}px`;
+      bookBirkan.style.top = `${coords.birkan.y}px`;
+      bookBirkan.style.setProperty('--book-rot', `${coords.birkan.rot}deg`);
+      bookBirkan.classList.toggle('is-open', state === 'birkan');
+
+      minimalHud.classList.toggle('hidden', state === 'none');
+
+      if (state === 'birkan') {
+        drawerTitle.textContent = "Birkan'ın Videoları";
+        drawerIrfan.style.display = 'none';
+        drawerBirkan.style.display = 'flex';
+      } else {
+        drawerTitle.textContent = 'Tüm Projeler';
+        drawerIrfan.style.display = 'flex';
+        drawerBirkan.style.display = 'none';
+      }
+    };
+
+    let switchTimer = 0;
+
+    const setBookState = (next: BookState, pushUrl = true, animate = true) => {
+      window.clearTimeout(switchTimer);
+      lampPopover.classList.remove('open');
+      lampHotspot.classList.remove('panel-open');
+
+      const prev = activeBook;
+      const switchingBetweenBooks = prev !== 'none' && next !== 'none' && prev !== next;
+      activeBook = next;
+
+      const executeOpen = () => {
+        if (next !== 'none') {
+          const el = next === 'irfan' ? bookIrfan : bookBirkan;
+          el.classList.add('is-opening');
+          setTimeout(() => el.classList.remove('is-opening'), 1200);
+        }
+        applyBookLayout(next);
+        const coords = getBookCoords(next);
+        const targetScale = next === 'none' ? getBenchFitScale() : getReadingScale();
+        focusPoint(coords.focusX, coords.focusY, targetScale, animate ? 1150 : 0);
+      };
+
+      if (switchingBetweenBooks && animate) {
+        // Önce açık olan defter kapansın, sonra diğeri yavaşça açılsın!
+        bookIrfan.classList.remove('is-open', 'is-opening');
+        bookBirkan.classList.remove('is-open', 'is-opening');
+        switchTimer = window.setTimeout(executeOpen, 360);
+      } else {
+        executeOpen();
+      }
+
+      if (pushUrl) {
+        const nextPath = next === 'irfan' ? '/irfan/' : next === 'birkan' ? '/birkan/' : '/';
+        if (window.location.pathname !== nextPath) {
+          history.pushState({ book: next }, '', nextPath);
+        }
+      }
+
+      if (whisperHint) {
+        whisperHint.textContent =
+          next === 'none'
+            ? 'Defterlerden birine tıkla · Sağ üstteki lamba düğmesinden ışığı ayarlayabilirsin'
+            : '✋ Sürükle · Tekerlek / İki parmak: Yakınlaş · Boşluğa çift tık: Ortala';
+      }
+    };
+
+    // Başlangıç kadrajı
+    applyBookLayout(activeBook);
+    const startCoords = getBookCoords(activeBook);
+    const startScale = activeBook === 'none' ? getBenchFitScale() : getReadingScale();
+    focusPoint(startCoords.focusX, startCoords.focusY, startScale, 0);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-open-book]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if (movedDistance > 8) {
+          e.preventDefault();
+          return;
+        }
+        const target = btn.dataset.openBook as BookState;
+        if (target === 'irfan' || target === 'birkan') {
+          whisperHint?.classList.add('gone');
+          setBookState(target, true, true);
+        }
+      });
+    });
+
+    btnBackBench?.addEventListener('click', () => {
+      closeDrawer();
+      setBookState('none', true, true);
+    });
+
+    window.addEventListener('popstate', () => {
+      const p = window.location.pathname;
+      const next: BookState = p.startsWith('/irfan') ? 'irfan' : p.startsWith('/birkan') ? 'birkan' : 'none';
+      setBookState(next, false, true);
+    });
+
+    // =========================================================================
+    // 5. Fare + Mobil Çoklu Dokunmatik (1 Parmak Sürükle · 2 Parmak Pinch-Zoom)
+    // =========================================================================
+    const activePointers = new Map<number, { x: number; y: number }>();
+    let pinchLastDist = 0;
+    let pinchLastMid = { x: 0, y: 0 };
+    let lastX = 0;
+    let lastY = 0;
+    let lastTapTime = 0;
+    let lastTapPos = { x: 0, y: 0 };
+    let snapTimer = 0;
+
+    const scheduleSnap = () => {
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(() => render(true), 120);
+    };
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      camTween = null;
+      vx = 0;
+      vy = 0;
+
+      if (activePointers.size === 1) {
+        movedDistance = 0;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        viewport.classList.add('is-dragging');
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        pinchLastDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        pinchLastMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        movedDistance += Math.hypot(dx, dy);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        tx += dx;
+        ty += dy;
+        vx = dx * 0.7;
+        vy = dy * 0.7;
+        if (movedDistance > 16) whisperHint?.classList.add('gone');
+        render(false);
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        if (pinchLastDist > 10) {
+          const factor = dist / pinchLastDist;
+          const nextScale = Math.min(1.5, Math.max(getMinScale(), scale * factor));
+          const wx = (mid.x - tx) / scale;
+          const wy = (mid.y - ty) / scale;
+          scale = nextScale;
+          tx = mid.x - wx * scale + (mid.x - pinchLastMid.x);
+          ty = mid.y - wy * scale + (mid.y - pinchLastMid.y);
+          movedDistance += 20;
+          whisperHint?.classList.add('gone');
+          render(false);
+        }
+        pinchLastDist = dist;
+        pinchLastMid = mid;
+      }
+    });
+
+    const handlePointerEnd = (e: PointerEvent) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.delete(e.pointerId);
+
+      // Mobilde boşluğa çift dokunuş -> ortala
+      if (e.pointerType === 'touch' && activePointers.size === 0 && movedDistance < 10) {
+        const t = e.target as HTMLElement;
+        if (!t.closest('a, button, input, .project-pin, .lamp-hotspot')) {
+          const now = Date.now();
+          if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapPos.x, e.clientY - lastTapPos.y) < 36) {
+            const coords = getBookCoords(activeBook);
+            const targetScale = activeBook === 'none' ? getBenchFitScale() : getReadingScale();
+            focusPoint(coords.focusX, coords.focusY, targetScale, 750);
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+            lastTapPos = { x: e.clientX, y: e.clientY };
+          }
+        }
+      }
+
+      if (activePointers.size === 1) {
+        const [rem] = Array.from(activePointers.values());
+        lastX = rem.x;
+        lastY = rem.y;
+      } else if (activePointers.size === 0) {
+        viewport.classList.remove('is-dragging');
+        if (Math.abs(vx) > 0.5 || Math.abs(vy) > 0.5) startLoop();
+        else render(true);
+      }
+    };
+
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+
+    viewport.addEventListener(
+      'click',
+      (e) => {
+        if (movedDistance > 8) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+
+    // Fare tekerleği -> yakınlaş / uzaklaş (tezgaha kadar!)
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        whisperHint?.classList.add('gone');
+        camTween = null;
+
+        const minScale = getMinScale();
+        const maxScale = 1.5;
+        const zoomIntensity = Math.abs(e.deltaY) > 40 ? 0.11 : 0.055;
+        const factor = e.deltaY < 0 ? 1 + zoomIntensity : 1 / (1 + zoomIntensity);
+        const nextScale = Math.min(maxScale, Math.max(minScale, scale * factor));
+
+        const wx = (e.clientX - tx) / scale;
+        const wy = (e.clientY - ty) / scale;
+        scale = nextScale;
+        tx = e.clientX - wx * scale;
+        ty = e.clientY - wy * scale;
+        render(false);
+        scheduleSnap();
+      },
+      { passive: false },
+    );
+
+    // Masaüstünde boşluğa çift tık -> merkeze yumuşakça dön
+    viewport.addEventListener('dblclick', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('a, button, input, .project-pin, .lamp-hotspot')) return;
+      const coords = getBookCoords(activeBook);
+      const targetScale = activeBook === 'none' ? getBenchFitScale() : getReadingScale();
+      focusPoint(coords.focusX, coords.focusY, targetScale, 750);
+    });
+
+    window.addEventListener('resize', () => render(true));
+
+    // =========================================================================
+    // 6. "Tüm Projeler" Çekmecesi & Birkan Video Oynatıcı Modalı
+    // =========================================================================
+    const openDrawer = () => {
+      drawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    };
+    const closeDrawer = () => {
+      drawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    };
+
+    btnAllProjects?.addEventListener('click', openDrawer);
+    document.getElementById('btn-close-drawer')?.addEventListener('click', closeDrawer);
+    drawerBackdrop?.addEventListener('click', closeDrawer);
+
+    const modal = document.getElementById('video-modal') as HTMLElement;
+    const modalTitle = document.getElementById('video-modal-title') as HTMLElement;
+    const modalBody = document.getElementById('video-modal-body') as HTMLElement;
+    const modalYt = document.getElementById('video-modal-yt') as HTMLAnchorElement;
+    const modalClose = document.getElementById('video-modal-close') as HTMLButtonElement;
+
+    const closeModal = () => {
+      modal.classList.remove('open');
+      modalBody.replaceChildren();
+    };
+
+    const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-video-id]').forEach((card) => {
+      card.addEventListener('click', () => {
+        if (movedDistance > 8) return;
+        closeDrawer();
+        const vid = card.dataset.videoId ?? '';
+        const title = card.dataset.videoTitle || 'Video';
+        const isShort = card.dataset.videoShort === '1';
+        if (!YT_ID_RE.test(vid)) return;
+
+        modalTitle.textContent = title;
+        modalYt.href = `https://www.youtube.com/watch?v=${vid}`;
+
+        const iframe = document.createElement('iframe');
+        iframe.className = isShort ? 'video-modal-frame short' : 'video-modal-frame';
+        iframe.src = `https://www.youtube.com/embed/${vid}?autoplay=1`;
+        iframe.title = title;
+        iframe.setAttribute('frameborder', '0');
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        modalBody.replaceChildren(iframe);
+        modal.classList.add('open');
+      });
+    });
+
+    modalClose?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeDrawer();
+        lampPopover.classList.remove('open');
+        lampHotspot.classList.remove('panel-open');
+      }
+    });
+  </script>
+</NotebookLayout>

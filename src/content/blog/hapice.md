@@ -40,14 +40,14 @@ Neyse, daha fazlasını videolarda konuşuruz. Hadi şu cihazın yapımına geç
 
 İlk olarak şu parçaları edinmeniz gerekiyor. Alttaki liste ögelerine tıkladığınızda sistem sizi gereken parçanın satın alma sayfasına yönlendiriyor. Stokta yoksa veya başka bir yerden satın almak isterseniz bu da gayet mümkün elbette.
 
-*   <a href="https://www.robo90.com/esp32-wroom-32-wifi-ve-bluetooth-gelistirme-karti" target="_blank">ESP32</a>
-*   <a href="https://www.robo90.com/144-inch-oled-arduino-tft-lcd-ekran-modulu-128x128" target="_blank">Ekran</a>
-*   <a href="https://www.robo90.com/28-byj-48-step-motor-ve-uln2003-step-motor-surucu-seti" target="_blank">Motor</a>
-*   <a href="https://www.robo90.com/buzzer-aktif-5v" target="_blank">Buzzer</a>
-*   <a href="https://www.robo90.com/pbs-33b-push-buton-oval-sari-mantar-buton" target="_blank">Buton</a>
-*   <a href="https://www.robo90.com/40li-ayrilabilen-disi-erkek-jumper-kablo-20cm-arduino-uyumlu" target="_blank">Dişi - Erkek Jumper</a>
-*   <a href="https://www.robo90.com/40li-ayrilabilen-disi-disi-jumper-kablo-20cm-arduino-uyum" target="_blank">Dişi - Dişi Jumper</a>
-*   <a href="https://www.robo90.com/mini-breadboard-170-pin-yesil" target="_blank">Mini Breadboard</a>
+*   <a href="https://www.robo90.com/esp32-wroom-32-wifi-ve-bluetooth-gelistirme-karti" target="_blank" rel="noopener noreferrer">ESP32</a>
+*   <a href="https://www.robo90.com/144-inch-oled-arduino-tft-lcd-ekran-modulu-128x128" target="_blank" rel="noopener noreferrer">Ekran</a>
+*   <a href="https://www.robo90.com/28-byj-48-step-motor-ve-uln2003-step-motor-surucu-seti" target="_blank" rel="noopener noreferrer">Motor</a>
+*   <a href="https://www.robo90.com/buzzer-aktif-5v" target="_blank" rel="noopener noreferrer">Buzzer</a>
+*   <a href="https://www.robo90.com/pbs-33b-push-buton-oval-sari-mantar-buton" target="_blank" rel="noopener noreferrer">Buton</a>
+*   <a href="https://www.robo90.com/40li-ayrilabilen-disi-erkek-jumper-kablo-20cm-arduino-uyumlu" target="_blank" rel="noopener noreferrer">Dişi - Erkek Jumper</a>
+*   <a href="https://www.robo90.com/40li-ayrilabilen-disi-disi-jumper-kablo-20cm-arduino-uyum" target="_blank" rel="noopener noreferrer">Dişi - Dişi Jumper</a>
+*   <a href="https://www.robo90.com/mini-breadboard-170-pin-yesil" target="_blank" rel="noopener noreferrer">Mini Breadboard</a>
 
 <img src="https://robo90.com/Data/EditorFiles/tasarim/robo90-logo.svg" alt="Robo90 Logo" width="300" />
 

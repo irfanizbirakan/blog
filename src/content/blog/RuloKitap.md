@@ -3,7 +3,7 @@ title: "Termal Yazıcıyla Kitap Basmak – Rulo Kitap"
 subtitle: "Kendi rulo kitabınızı basabileceğiniz eğlenceli bir 3D baskı projesi"
 date: 2026-03-17
 tags: ["3d-baski", "diy", "proje"]
-category: "tech"
+category: "Kendin Yap"
 description: "Termal yazıcı kullanarak rulo kitap basımı projesi. STL biçimindeki 3D baskı dosyaları ve montaj detayları."
 heroImage: "/img/rulo-kitap-kapak.jpg"
 ---

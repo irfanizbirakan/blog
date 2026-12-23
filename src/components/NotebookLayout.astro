@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/notebook.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+  canonical?: string;
+  noindex?: boolean;
+  enableLamp?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  bodyClass = '',
+  canonical = `${site.url}${Astro.url.pathname}`,
+  noindex = false,
+  enableLamp = true,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${site.shortTitle}` : site.title;
+---
+
+<!doctype html>
+<html lang="tr" data-lamp="100">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <!-- El yazısı Türkçe destekli fontlar (latin-ext) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site.url}/og.jpg`} />
+
+    {enableLamp && (
+      <script is:inline>
+        try {
+          const saved = Number(localStorage.getItem('defter-lamp'));
+          if (!Number.isNaN(saved) && saved >= 35 && saved <= 100) {
+            const dim = (100 - saved) / 100;
+            document.documentElement.style.setProperty('--lamp-dim', dim.toFixed(3));
+            document.documentElement.dataset.lamp = String(saved);
+          }
+        } catch {}
+      </script>
+    )}
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    {enableLamp && <div class="lamp-dimmer-overlay" aria-hidden="true"></div>}
+  </body>
+</html>

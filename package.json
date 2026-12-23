@@ -1,8 +1,8 @@
 {
-  "name": "astro-wanderer",
+  "name": "izbirakan-defter",
   "type": "module",
-  "version": "1.0.0",
-  "description": "A personal site theme for Astro — portfolio, blog, and travel photo galleries in one quiet, fast template.",
+  "version": "2.0.0",
+  "description": "İrfan ve Birkan İzbırakan — Atölye tezgahı ve etkileşimli kareli defter web sitesi.",
   "keywords": [
     "astro",
     "astro-theme",

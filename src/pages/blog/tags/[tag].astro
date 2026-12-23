@@ -1,7 +1,9 @@
 ---
-import Layout from '../../../components/Layout.astro';
-import PostCard from '../../../components/PostCard.astro';
+import NotebookLayout from '../../../components/NotebookLayout.astro';
+import PaperSwitcher from '../../../components/PaperSwitcher.astro';
+import DoodleIcon from '../../../components/DoodleIcon.astro';
 import { getCollection } from 'astro:content';
+import { getPlacementForPost } from '../../../data/site';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -10,22 +12,59 @@ export async function getStaticPaths() {
 }
 
 type Props = { tag: string };
-
 const { tag } = Astro.props;
+
 const posts = (await getCollection('blog', ({ data }) => !data.draft && data.tags.includes(tag))).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+
+const dateFmt = new Intl.DateTimeFormat('tr-TR', { year: 'numeric', month: 'short', day: 'numeric' });
 ---
 
-<Layout title={`#${tag}`} description={`Posts tagged #${tag}`}>
-  <section class="section">
-    <div class="container">
-      <p class="eyebrow">Tag</p>
-      <h1>#{tag}</h1>
-      <p class="muted">{posts.length} post{posts.length === 1 ? '' : 's'}</p>
-      <div class="post-list" style="margin-top: 2rem;">
-        {posts.map((p) => <PostCard post={p} />)}
+<NotebookLayout title={`#${tag}`} description={`#${tag} etiketi altındaki projeler.`}>
+  <div class="page-shell paper-surface">
+    <header class="page-topbar">
+      <div class="page-topbar-inner">
+        <div class="page-nav">
+          <a class="hud-btn" href="/">← Tezgah</a>
+          <a class="hud-btn" href="/irfan/">İrfan'ın Defteri</a>
+          <a class="hud-btn" href="/blog/">Tüm Projeler</a>
+        </div>
+        <PaperSwitcher />
       </div>
-    </div>
-  </section>
-</Layout>
+    </header>
+
+    <main class="sheet-container">
+      <div class="notebook-sheet">
+        <header class="sheet-header">
+          <div class="sheet-meta">
+            <span class="sheet-badge">Etiket</span>
+            <span>{posts.length} proje</span>
+          </div>
+          <h1 class="sheet-title">#{tag}</h1>
+        </header>
+
+        <div class="notebook-grid">
+          {posts.map((post, idx) => {
+            const placement = getPlacementForPost(post.id, idx);
+            return (
+              <a class="list-card" href={`/blog/${post.id}/`}>
+                <div class="project-pin-top">
+                  <span class="project-doodle">
+                    <DoodleIcon name={placement.doodle} size={28} />
+                  </span>
+                  <time class="project-date" datetime={post.data.date.toISOString()}>
+                    {dateFmt.format(post.data.date)}
+                  </time>
+                </div>
+                <h2>{post.data.title}</h2>
+                <p>{post.data.subtitle ?? post.data.description ?? ''}</p>
+                <span class="project-cta">İncele &amp; indir →</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </main>
+  </div>
+</NotebookLayout>

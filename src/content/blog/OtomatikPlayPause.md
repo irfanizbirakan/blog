@@ -24,9 +24,9 @@ Bu videoda sese duyarlı, oynatılan videoyu durdurup tekrar oynatabilen bir cih
 
 ## 1. Kullanılan Ürünler
 
-*   <a href="https://www.robo90.com/arduino-uno-r3-smd-klonch340-cipli-usb-kablo-hediyeli" target="_blank">Arduino UNO R3 – SMD Klon (CH340 Çipli)</a>
-*   <a href="https://www.robo90.com/ses-sensor-karti-mikrofon-sensoru-3-pinli" target="_blank">Ses Sensör Kartı – Mikrofon Sensörü (3 Pinli)</a>
-*   <a href="https://www.robo90.com/tower-pro-sg90-mini-servo-motor-9g" target="_blank">Tower Pro SG90 Mini Servo Motor – 9g</a>
+*   <a href="https://www.robo90.com/arduino-uno-r3-smd-klonch340-cipli-usb-kablo-hediyeli" target="_blank" rel="noopener noreferrer">Arduino UNO R3 – SMD Klon (CH340 Çipli)</a>
+*   <a href="https://www.robo90.com/ses-sensor-karti-mikrofon-sensoru-3-pinli" target="_blank" rel="noopener noreferrer">Ses Sensör Kartı – Mikrofon Sensörü (3 Pinli)</a>
+*   <a href="https://www.robo90.com/tower-pro-sg90-mini-servo-motor-9g" target="_blank" rel="noopener noreferrer">Tower Pro SG90 Mini Servo Motor – 9g</a>
 
 <br/>
 <img src="https://robo90.com/Data/EditorFiles/tasarim/robo90-logo.svg" alt="Robo90 Logo" width="300" />

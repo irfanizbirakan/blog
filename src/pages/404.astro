@@ -1,19 +1,16 @@
 ---
-import Layout from '../components/Layout.astro';
-import Icon from '../components/Icon.astro';
-import { withBase } from '../data/site';
+import NotebookLayout from '../components/NotebookLayout.astro';
 ---
 
-<Layout title="404" description="Page not found" noindex>
-  <section class="section center">
-    <div class="container">
-      <p class="eyebrow" style="margin-top: 2rem;">404</p>
-      <h1 style="font-size: clamp(4rem, 12vw, 7rem); margin: 0;">404</h1>
-      <p class="muted" style="max-width: 45ch; margin: 0 auto 1.5rem;">
-        Looks like this page hit an authorization error — you don't have access to it (or it never
-        existed). Either way, here's the way back.
+<NotebookLayout title="404 · Sayfa Bulunamadı" noindex>
+  <div class="page-shell paper-surface" style="display: grid; place-items: center; padding: 2rem;">
+    <div class="notebook-sheet" style="max-width: 520px; text-align: center;">
+      <div class="tape tape-top"></div>
+      <h1 class="sheet-title" style="font-size: 5rem; color: var(--pen-red); margin-bottom: 0.25rem;">404</h1>
+      <p class="sheet-subtitle" style="margin-bottom: 1.5rem;">
+        Bu sayfa defterden koparılmış gibi görünüyor. Ana masaya dönüp tekrar bakalım.
       </p>
-      <a class="btn btn-primary" href={withBase('/')}>Back home <Icon name="arrow-right" size={16} /></a>
+      <a class="hand-btn primary" href="/">← Tezgaha Dön</a>
     </div>
-  </section>
-</Layout>
+  </div>
+</NotebookLayout>

@@ -1,9 +1,8 @@
 ---
-import Layout from '../../components/Layout.astro';
-import Icon from '../../components/Icon.astro';
+import NotebookLayout from '../../components/NotebookLayout.astro';
+import PaperSwitcher from '../../components/PaperSwitcher.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { site, withBase } from '../../data/site';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -13,86 +12,131 @@ export async function getStaticPaths() {
   }));
 }
 
-type Props = {
-  post: CollectionEntry<'blog'>;
-};
-
+type Props = { post: CollectionEntry<'blog'> };
 const { post } = Astro.props;
-
 const { Content } = await render(post);
 
 const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const idx = allPosts.findIndex((p) => p.id === post.id);
-const prev = idx > 0 ? allPosts[idx - 1] : undefined;
-const next = idx >= 0 && idx < allPosts.length - 1 ? allPosts[idx + 1] : undefined;
+const newer = idx > 0 ? allPosts[idx - 1] : undefined;
+const older = idx >= 0 && idx < allPosts.length - 1 ? allPosts[idx + 1] : undefined;
 
 const readingTime = Math.max(1, Math.ceil((post.body?.split(/\s+/).length ?? 0) / 220));
 const dateFmt = new Intl.DateTimeFormat('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' });
-const description = post.data.description ?? post.data.subtitle ?? `${post.data.title} — by ${post.data.author}`;
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: post.data.title,
-  description,
-  datePublished: post.data.date.toISOString(),
-  ...(post.data.updated && { dateModified: post.data.updated.toISOString() }),
-  author: { '@type': 'Person', name: post.data.author },
-  url: `${site.url}${withBase(`/blog/${post.id}/`)}`,
-};
+const description = post.data.description ?? post.data.subtitle ?? `${post.data.title} — ${post.data.author}`;
 ---
 
-<Layout
-  title={post.data.title}
-  description={description}
-  type="article"
-  image={post.data.coverImage ?? '/img/og.jpg'}
-  canonical={`${site.url}/blog/${post.id}/`}
-  jsonLd={jsonLd}
->
-  <article class="section">
-    <div class="container">
-      <nav aria-label="Breadcrumb" style="margin-bottom: 1.5rem;">
-        <a href={withBase('/blog')}><Icon name="arrow-left" size={14} /> Yazılarıma Dön</a>
-      </nav>
-
-      <header style="max-width: 70ch;">
-        <div class="post-meta">
-          <span class="category-badge {post.data.category}">{post.data.category}</span>
-          <time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>
-          <span class="dot">·</span>
-          <span>{readingTime} dakikada okunabilir</span>
-          {post.data.updated && (
-            <>
-              <span class="dot">·</span>
-              <span>updated {dateFmt.format(post.data.updated)}</span>
-            </>
-          )}
+<NotebookLayout title={post.data.title} description={description}>
+  <div class="page-shell paper-surface">
+    <header class="page-topbar">
+      <div class="page-topbar-inner">
+        <div class="page-nav">
+          <a class="hud-btn" href="/">← Tezgah</a>
+          <a class="hud-btn" href="/irfan/">İrfan'ın Defteri</a>
+          <a class="hud-btn" href="/blog/">Tüm Projeler</a>
         </div>
-        <h1 style="margin: 0.75rem 0 0.5rem;">{post.data.title}</h1>
-        {post.data.subtitle && <p class="muted" style="font-size: 1.1rem;">{post.data.subtitle}</p>}
-        <p class="post-meta" style="margin-top: 1rem;">By {post.data.author}</p>
-        {post.data.tags.length > 0 && (
-          <div class="tag-list">
-            {post.data.tags.map((t) => <a class="tag" href={withBase(`/blog/tags/${t}/`)}>#{t}</a>)}
-          </div>
-        )}
-      </header>
-
-      {post.data.coverImage && (
-        <img src={withBase(post.data.coverImage)} alt={post.data.title} style="border-radius: var(--radius-lg); margin: 2rem 0; width: 100%; object-fit: cover; max-height: 420px;" />
-      )}
-
-      <div class="prose" style="margin-top: 2rem;">
-        <Content />
+        <PaperSwitcher />
       </div>
+    </header>
 
-      <nav aria-label="Post navigation" class="pagination" style="justify-content: space-between; margin-top: 3rem;">
-        {next && <a href={withBase(`/blog/${next.id}/`)} style="display: inline-flex; align-items: center; gap: 0.5rem;"><Icon name="arrow-left" size={16} /> {next.data.title}</a>}
-        {prev && <a href={withBase(`/blog/${prev.id}/`)} style="display: inline-flex; align-items: center; gap: 0.5rem; margin-left: auto;">{prev.data.title} <Icon name="arrow-right" size={16} /></a>}
-      </nav>
-    </div>
-  </article>
-</Layout>
+    <main class="sheet-container">
+      <article class="notebook-sheet">
+        <div class="tape tape-tl"></div>
+        <div class="tape tape-tr"></div>
+
+        <header class="sheet-header">
+          <div class="sheet-meta">
+            <span class="sheet-badge">{post.data.category === 'tech' ? 'Kendin Yap' : post.data.category}</span>
+            <time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>
+            <span>·</span>
+            <span>{readingTime} dk okuma</span>
+            <span>·</span>
+            <span>{post.data.author}</span>
+          </div>
+
+          <h1 class="sheet-title">{post.data.title}</h1>
+          {post.data.subtitle && <p class="sheet-subtitle">{post.data.subtitle}</p>}
+
+          {post.data.tags.length > 0 && (
+            <div class="project-tags">
+              {post.data.tags.map((t) => (
+                <a class="tag-chip" href={`/blog/tags/${t}/`}>#{t}</a>
+              ))}
+            </div>
+          )}
+        </header>
+
+        <div class="prose" id="post-prose">
+          <Content />
+        </div>
+
+        <nav class="post-nav-row" aria-label="Diğer projeler">
+          {older ? (
+            <a class="hand-btn" href={`/blog/${older.id}/`}>← {older.data.title}</a>
+          ) : (
+            <span></span>
+          )}
+          {newer && (
+            <a class="hand-btn" href={`/blog/${newer.id}/`}>{newer.data.title} →</a>
+          )}
+        </nav>
+
+        <div class="matbaa-imprint" style="position: static; margin-top: 2rem;" aria-hidden="true">
+          <img src="/img/logo.png" alt="" style="width: 132px;" />
+          <span>5 mm Kareli · İzbırakan Matbaası · Amasya</span>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const prose = document.getElementById('post-prose');
+    if (prose) {
+      // Geniş tablolar mobilde sayfayı taşırmasın
+      prose.querySelectorAll('table').forEach((table) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'table-scroll';
+        table.parentNode?.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+
+      // Kod bloklarına temiz üst araç çubuğu ve Kopyala butonu ekle
+      prose.querySelectorAll('pre').forEach((pre) => {
+        const frame = document.createElement('div');
+        frame.className = 'code-frame';
+
+        const bar = document.createElement('div');
+        bar.className = 'code-toolbar';
+
+        const lang = pre.getAttribute('data-language') || 'kod';
+        const label = document.createElement('span');
+        label.textContent = lang.toUpperCase();
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = 'Kopyala';
+
+        btn.addEventListener('click', () => {
+          navigator.clipboard.writeText(pre.innerText).then(() => {
+            btn.textContent = 'Kopyalandı! ✓';
+            btn.classList.add('copied');
+            setTimeout(() => {
+              btn.textContent = 'Kopyala';
+              btn.classList.remove('copied');
+            }, 2000);
+          });
+        });
+
+        bar.appendChild(label);
+        bar.appendChild(btn);
+
+        pre.parentNode?.insertBefore(frame, pre);
+        frame.appendChild(bar);
+        frame.appendChild(pre);
+      });
+    }
+  </script>
+</NotebookLayout>

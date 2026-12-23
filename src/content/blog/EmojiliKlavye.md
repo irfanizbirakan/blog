@@ -20,7 +20,7 @@ heroImage: "/img/emojili-klavye-kapak.jpg"
   </iframe>
 </div>
 
-Emojili klavye yapıyoruz! Videomuzda bahsedilen klavyeyi yapabilmek için önce bir makro uygulamasına ihtiyacımız var. Resmi sitesi olan <a href="https://www.autohotkey.com" target="_blank">autohotkey.com</a> adresinden Autohotkey V2 sürümünü yüklüyoruz. V2 sürümünü yüklemek önemli, çünkü eski sürüm özellikle emojilerin yazımını desteklemiyor.
+Emojili klavye yapıyoruz! Videomuzda bahsedilen klavyeyi yapabilmek için önce bir makro uygulamasına ihtiyacımız var. Resmi sitesi olan <a href="https://www.autohotkey.com" target="_blank" rel="noopener noreferrer">autohotkey.com</a> adresinden Autohotkey V2 sürümünü yüklüyoruz. V2 sürümünü yüklemek önemli, çünkü eski sürüm özellikle emojilerin yazımını desteklemiyor.
 
 Programı indirip kurduktan sonra ekte bulunan “Emojili klavye.ahk” isimli dosyaya sağ tıklayıp, "Her zaman Autohotkey uygulaması ile aç" diyoruz. Eğer tuşlara atanan emojileri değiştirmek isterseniz dosyaya sağ tıklayıp not defteri ile birlikte açabilirsiniz. 
 

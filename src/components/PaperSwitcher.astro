@@ -1,0 +1,83 @@
+---
+---
+
+<div class="lamp-control" role="group" aria-label="Masa lambası ışık ayarı">
+  <button type="button" class="hud-btn lamp-preset" data-lamp-set="100" title="Gündüz ışığı">☀️</button>
+  <button type="button" class="hud-btn lamp-preset" data-lamp-set="72" title="Loş masa lambası">🪔</button>
+  <button type="button" class="hud-btn lamp-preset" data-lamp-set="46" title="Gece lambası">🌙</button>
+  <input
+    type="range"
+    class="lamp-slider"
+    id="lamp-slider"
+    min="38"
+    max="100"
+    value="100"
+    aria-label="Işık parlaklığı"
+    title="Masa lambası ışığını kıs / aç"
+  />
+</div>
+
+<style>
+  .lamp-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .lamp-preset {
+    padding: 0.22rem 0.42rem;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  .lamp-slider {
+    width: 72px;
+    accent-color: #b46924;
+    cursor: pointer;
+    margin-left: 0.15rem;
+  }
+
+  @media (max-width: 720px) {
+    .lamp-slider {
+      width: 54px;
+    }
+  }
+</style>
+
+<script>
+  const applyLamp = (val: number) => {
+    const clamped = Math.min(100, Math.max(38, Math.round(val)));
+    const dim = (100 - clamped) / 100;
+    document.documentElement.style.setProperty('--lamp-dim', dim.toFixed(3));
+    document.documentElement.dataset.lamp = String(clamped);
+
+    document.querySelectorAll<HTMLInputElement>('#lamp-slider').forEach((s) => {
+      s.value = String(clamped);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-lamp-set]').forEach((btn) => {
+      const target = Number(btn.dataset.lampSet);
+      const isClose = Math.abs(clamped - target) <= 8;
+      btn.classList.toggle('active', isClose);
+    });
+
+    try {
+      localStorage.setItem('defter-lamp', String(clamped));
+    } catch {}
+  };
+
+  const initial = Number(document.documentElement.dataset.lamp || '100');
+  applyLamp(Number.isNaN(initial) ? 100 : initial);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-lamp-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyLamp(Number(btn.dataset.lampSet || '100'));
+    });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('#lamp-slider').forEach((slider) => {
+    slider.addEventListener('input', () => {
+      applyLamp(Number(slider.value));
+    });
+  });
+</script>
